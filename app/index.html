@@ -109,10 +109,11 @@
 <label>Due day <input type="number" min="1" max="31" id="b-due-day" value="1" required></label>
 <label>Frequency <select id="b-frequency"><option>monthly</option><option>weekly</option><option>biweekly</option><option>quarterly</option><option>yearly</option><option>once</option></select></label>
 <label>Next due <input type="date" id="b-next" required></label>
+<label><input type="checkbox" id="b-business-day" checked> Shift to next business day if weekend</label>
 <label><input type="checkbox" id="b-autopay"> Autopay</label>
 <label>Note <input id="b-note" placeholder="optional"></label>
 <button type="submit" id="b-save">Add bill</button><button type="button" id="b-cancel" hidden>Cancel edit</button></form>
-<p class="hint">Bills are stored in the book file itself (Ledgerboard CSV / JSON). “Mark paid” posts the transaction and advances the next due date.</p></section>
+<p class="hint">Bills are stored in the book file itself (Ledgerboard CSV / JSON). “Mark paid” posts the transaction and advances the next due date. Weekend shift (default on, and inferred for credit-card/tuition/loan bills) shows nominal → Monday.</p></section>
 </div></main>
 <dialog id="new-book-dialog" aria-labelledby="new-book-title">
   <h2 id="new-book-title">Create new book</h2>

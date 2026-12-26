@@ -1,6 +1,9 @@
 # Changelog
 
 ## 0.1.0
+- Bill scheduler weekend shift: effective due date moves to next business
+  day (Monday) with nominal → adjusted shown; default on for new bills,
+  inferred for credit-card/tuition/loan bills
 - Reports card: Top income/expenses by category or payee (description),
   period presets + specific month/year + custom month range synced to
   Overview, base-currency totals/counts/shares, click payee to filter

@@ -1,5 +1,5 @@
 import {balances,displayBalance,accountPath,postTransaction,undoLast,monthlySummary,incomeExpenseReport,isCreditNormal,ledgerCurrencies,splitNativeValue,emptyLedger,ensureAccount,addAccount,inferAccountType} from './ledger.js';
-import {normalizeScheduled,upsertBill,deleteBill,upcomingBills,advanceBill,nextDueOnOrAfter} from './scheduler.js';
+import {normalizeScheduled,upsertBill,deleteBill,upcomingBills,advanceBill,nextDueOnOrAfter,effectiveDueDate} from './scheduler.js';
 import {COMMON_CURRENCIES,convertAmount,fetchFrankfurter,missingCurrencies,normalizeCurrency,rebaseFx} from './fx.js';
 import {parseGnuCashXML,readMaybeGzip,parseCSV,parseBookCSV,guessMapping,csvToTransactions} from './parsers.js';
 import {exportCSV,exportBookCSV,exportJSON,exportGnuCashXML,download} from './exporters.js';
@@ -315,11 +315,14 @@ function accountOptions(selected){return ledger.accounts.filter(a=>!a.placeholde
   .map(a=>`<option value="${a.id}" ${a.id===selected?'selected':''}>${esc(accountPath(ledger,a.id))} (${normalizeCurrency(a.currency)||baseCurrency()})</option>`).join('');}
 function renderScheduled(){
   const bills=upcomingBills(ledger,new Date().toISOString().slice(0,10),60);
-  const all=[...ledger.scheduled].sort((a,b)=>a.nextDate.localeCompare(b.nextDate));
+  const all=[...ledger.scheduled].map(b=>({...b,effectiveDate:effectiveDueDate(b),
+    nominalDate:b.nextDate,shifted:effectiveDueDate(b)!==b.nextDate}))
+    .sort((a,b)=>a.effectiveDate.localeCompare(b.effectiveDate));
   const row=b=>{const conv=toBase(b.amount,b.currency);
-    const badge=b.enabled===false?' · done':b.nextDate<new Date().toISOString().slice(0,10)?' · ⚠ overdue':'';
+    const eff=b.effectiveDate||effectiveDueDate(b);
+    const badge=b.enabled===false?' · done':eff<new Date().toISOString().slice(0,10)?' · ⚠ overdue':'';
     return `<div class="acct"><span><b>${esc(b.name)}</b>${b.autopay?' · autopay':''}${badge}
-    <div class="path">next ${b.nextDate} · ${esc(b.frequency)} · due day ${b.dueDay} · ${esc(b.accountId?accountPath(ledger,b.accountId):'?')} → ${esc(b.categoryId?accountPath(ledger,b.categoryId):'?')}${b.note?' · '+esc(b.note):''}${b.lastPaidDate?' · last paid '+b.lastPaidDate:''}</div></span>
+    <div class="path">next ${eff!==b.nextDate?`${b.nextDate} → ${eff} (next business day)`:eff} · ${esc(b.frequency)} · due day ${b.dueDay} · ${esc(b.accountId?accountPath(ledger,b.accountId):'?')} → ${esc(b.categoryId?accountPath(ledger,b.categoryId):'?')}${b.note?' · '+esc(b.note):''}${b.lastPaidDate?' · last paid '+b.lastPaidDate:''}</div></span>
     <span class="acct-bal"><b>${fmt(conv??b.amount,baseCurrency())}</b>${normalizeCurrency(b.currency)!==baseCurrency()?`<div class="path">${fmt(b.amount,b.currency)}</div>`:''}
     <div><button type="button" data-bill-paid="${b.id}">Mark paid</button>
     <button type="button" data-bill-edit="${b.id}">Edit</button>
@@ -328,7 +331,7 @@ function renderScheduled(){
     +(all.length>bills.length?'<h3>All bills</h3>'+all.filter(b=>!bills.some(x=>x.id===b.id)).map(row).join(''):'');
   $('b-account').innerHTML=accountOptions($('b-account').value);
   $('b-category').innerHTML=accountOptions($('b-category').value);
-  if(!$('b-next').value)$('b-next').value=nextDueOnOrAfter(Number($('b-due-day').value)||1,new Date().toISOString().slice(0,10),$('b-frequency').value);
+  if(!$('b-next').value)$('b-next').value=nextDueOnOrAfter(Number($('b-due-day').value)||1,new Date().toISOString().slice(0,10),$('b-frequency').value,$('b-business-day')?.checked?'next':'none');
   document.querySelectorAll('[data-bill-paid]').forEach(el=>el.onclick=()=>markBillPaid(el.dataset.billPaid));
   document.querySelectorAll('[data-bill-edit]').forEach(el=>el.onclick=()=>editBill(el.dataset.billEdit));
   document.querySelectorAll('[data-bill-del]').forEach(el=>el.onclick=()=>{
@@ -339,13 +342,13 @@ function editBill(id){const b=ledger.scheduled.find(x=>x.id===id);if(!b)return;
   $('b-id').value=b.id;$('b-name').value=b.name;$('b-amount').value=b.amount;
   $('b-currency').value=b.currency;$('b-account').value=b.accountId;$('b-category').value=b.categoryId;
   $('b-due-day').value=b.dueDay;$('b-frequency').value=b.frequency;$('b-next').value=b.nextDate;
-  $('b-autopay').checked=b.autopay;$('b-note').value=b.note;
+  $('b-business-day').checked=b.businessDayShift==='next';$('b-autopay').checked=b.autopay;$('b-note').value=b.note;
   $('bill-form-title').textContent='Edit bill';$('b-save').textContent='Save bill';$('b-cancel').hidden=false;
   $('bill-form').scrollIntoView({behavior:'smooth',block:'center'});}
-function resetBillForm(){$('bill-form').reset();$('b-id').value='';$('b-due-day').value=1;
+function resetBillForm(){$('bill-form').reset();$('b-id').value='';$('b-due-day').value=1;$('b-business-day').checked=true;
   $('bill-form-title').textContent='Add a bill';$('b-save').textContent='Add bill';$('b-cancel').hidden=true;
   $('b-currency').innerHTML=currencyOptions(baseCurrency(),ledgerCurrencies(ledger||{}));
-  $('b-next').value=nextDueOnOrAfter(1,new Date().toISOString().slice(0,10),'monthly');}
+  $('b-next').value=nextDueOnOrAfter(1,new Date().toISOString().slice(0,10),'monthly','next');}
 async function markBillPaid(id){
   const b=ledger.scheduled.find(x=>x.id===id);if(!b)return;
   const today=new Date().toISOString().slice(0,10);
@@ -486,13 +489,13 @@ $('bill-form').onsubmit=e=>{e.preventDefault();if(!ledger)return;
     amount:Number($('b-amount').value),currency:$('b-currency').value,
     accountId:$('b-account').value,categoryId:$('b-category').value,
     dueDay:Number($('b-due-day').value),frequency:$('b-frequency').value,
-    nextDate:$('b-next').value,autopay:$('b-autopay').checked,note:$('b-note').value});
+    nextDate:$('b-next').value,businessDayShift:$('b-business-day').checked?'next':'none',autopay:$('b-autopay').checked,note:$('b-note').value});
     resetBillForm();renderAll();saveBack(`Bill saved: ${bill.name}`);
   }catch(err){status('Bill not saved: '+err.message,true);}};
 $('b-cancel').onclick=resetBillForm;
-for(const id of ['b-due-day','b-frequency'])document.addEventListener('change',e=>{
+for(const id of ['b-due-day','b-frequency','b-business-day'])document.addEventListener('change',e=>{
   if(e.target.id===id&&!$('b-id').value)
-    $('b-next').value=nextDueOnOrAfter(Number($('b-due-day').value)||1,new Date().toISOString().slice(0,10),$('b-frequency').value);});
+    $('b-next').value=nextDueOnOrAfter(Number($('b-due-day').value)||1,new Date().toISOString().slice(0,10),$('b-frequency').value,$('b-business-day')?.checked?'next':'none');});
 function openNewBook(){
   try{closeSettings();
     $('nb-currency').innerHTML=currencyOptions(baseCurrency());

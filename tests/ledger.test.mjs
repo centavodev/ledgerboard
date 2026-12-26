@@ -288,3 +288,28 @@ test('income/expense report by payee and category, period + FX',()=>{
   assert.match(html,/By payee/);assert.match(app,/data-report-payee/);
   assert.match(app,/txExactDesc/);assert.match(app,/reportPeriod=\{type:'custom'/);
 });
+
+import {adjustToNextBusinessDay,effectiveDueDate as effDue} from '../app/js/scheduler.js';
+test('business-day shift: weekend nominal -> Monday, original preserved',()=>{
+  // 2026-12-05 Sat, 2026-12-06 Sun, 2026-12-07 Mon; 2027-01-24 Sun -> 25 Mon
+  assert.equal(adjustToNextBusinessDay('2026-12-05'),'2026-12-07');
+  assert.equal(adjustToNextBusinessDay('2026-12-06'),'2026-12-07');
+  assert.equal(adjustToNextBusinessDay('2026-12-07'),'2026-12-07');
+  assert.equal(adjustToNextBusinessDay('2027-01-24'),'2027-01-25');
+  assert.equal(nextDueOnOrAfter(5,'2026-12-06','monthly','next'),'2026-12-05');
+  assert.equal(nextDueOnOrAfter(5,'2026-12-08','monthly','next'),'2027-01-05');
+  const L=sampleLedger();normalizeScheduled(L);
+  const a=L.accounts.find(x=>x.name==='Checking'),c=L.accounts.find(x=>x.name==='Rent');
+  const loan=upsertBill(L,{name:'Car loan',amount:400,accountId:a.id,categoryId:c.id,
+    dueDay:17,frequency:'monthly',nextDate:'2026-10-17'}); // Sat
+  assert.equal(loan.businessDayShift,'next'); // inferred for loans
+  assert.equal(effDue(loan),'2026-10-19');
+  const up=upcomingBills(L,'2026-10-18',60).find(b=>b.id===loan.id);
+  assert.equal(up.nominalDate,'2026-10-17');assert.equal(up.effectiveDate,'2026-10-19');
+  assert.equal(up.shifted,true);assert.equal(up.overdue,false);
+  advanceBill(L,loan.id,'2026-10-19');
+  assert.equal(loan.nextDate,'2026-11-17'); // nominal advances, not Monday-based
+  const rent=upsertBill(L,{name:'Rent',amount:100,accountId:a.id,categoryId:c.id,
+    dueDay:3,frequency:'monthly',nextDate:'2026-10-03',businessDayShift:'none'});
+  assert.equal(effDue(rent),'2026-10-03');
+});

@@ -42,7 +42,10 @@ about/privacy all live in the Settings menu:
 - **Bill scheduler**: add/edit/delete bills (amount, pay-from account, category,
   due day, frequency, next due date, autopay flag, note), upcoming/overdue
   list, and **Mark paid** posts the transaction and advances the due date.
-  Bills persist inside the book file.
+  Optional weekend shift moves the effective due date to the next business
+  day (Monday), showing nominal → adjusted; it defaults on for new bills
+  and is inferred for credit-card/tuition/loan bills. Bills persist inside
+  the book file.
 - **Create new book**: wizard (name, base currency, accounts) creates a new
   Ledgerboard CSV file where you choose (`showSaveFilePicker`; download
   fallback). **Auto-save**: when a file was opened/created via the picker in

@@ -20,14 +20,32 @@ export function addFrequency(dateStr,frequency,dueDay){
     default:return dateStr; // once: no advance
   }
 }
-export function nextDueOnOrAfter(dueDay,fromStr,frequency='monthly'){
+// Weekend adjustment: nominal due date stays stored in nextDate; the
+// effective date moves to Monday when businessDayShift is 'next'.
+export function adjustToNextBusinessDay(dateStr){
+  const d=parseDate(dateStr);if(!d)return dateStr||'';
+  while(d.getUTCDay()===0||d.getUTCDay()===6)d.setUTCDate(d.getUTCDate()+1);
+  return iso(d);
+}
+export function effectiveDueDate(billOrDate,shift){
+  const nominal=typeof billOrDate==='string'?billOrDate:(billOrDate?.nextDate||'');
+  const mode=shift??(typeof billOrDate==='object'?billOrDate?.businessDayShift:null);
+  return mode==='next'?adjustToNextBusinessDay(nominal):nominal;
+}
+export function nextDueOnOrAfter(dueDay,fromStr,frequency='monthly',businessDayShift='none'){
   const from=parseDate(fromStr)||new Date();
-  if(frequency==='weekly'||frequency==='biweekly')return iso(from);
+  if(frequency==='weekly'||frequency==='biweekly'){
+    // Nominal date may be a weekend day whose adjusted date is still ahead.
+    for(let back=2;back>=0;back--){const c=new Date(from);c.setUTCDate(c.getUTCDate()-back);
+      if(effectiveDueDate(iso(c),businessDayShift)>=iso(from))return iso(c);}
+    return iso(from);
+  }
   const day=Math.min(31,Math.max(1,Number(dueDay)||1));
   const cand=(y,m)=>{const last=new Date(Date.UTC(y,m+1,0)).getUTCDate();
     return new Date(Date.UTC(y,m,Math.min(day,last)));};
   let c=cand(from.getUTCFullYear(),from.getUTCMonth());
-  if(c<from)c=cand(from.getUTCFullYear(),from.getUTCMonth()+1);
+  if(effectiveDueDate(iso(c),businessDayShift)<iso(from))
+    c=cand(from.getUTCFullYear(),from.getUTCMonth()+1);
   return iso(c);
 }
 // Normalize any scheduled entry (sample/GnuCash/legacy {from,to,day,start}
@@ -36,15 +54,19 @@ export function normalizeBill(ledger,s={}){
   const resolve=(id,path,type)=>id&&ledger.accounts.some(a=>a.id===id)?id
     :(path?ensureAccount(ledger,path,type,s.currency||ledger.baseCurrency).id:null);
   const frequency=FREQUENCIES.includes(s.frequency)?s.frequency:'monthly';
+  // Default: credit-card, tuition and loan bills shift to next business
+  // day; an explicit businessDayShift ('next'|'none') always wins.
+  const inferShift=/credit card|tuition|loan/i.test(`${s.name||''} ${s.to||''} ${s.categoryPath||''}`)?'next':'none';
+  const businessDayShift=['next','none'].includes(s.businessDayShift)?s.businessDayShift:inferShift;
   const dueDay=Math.min(31,Math.max(1,Number(s.dueDay??s.day)||1));
   let nextDate=/^\d{4}-\d{2}-\d{2}$/.test(s.nextDate||'')?s.nextDate
-    :(/^\d{4}-\d{2}-\d{2}$/.test(s.start||'')?s.start:nextDueOnOrAfter(dueDay,iso(new Date()),frequency));
+    :(/^\d{4}-\d{2}-\d{2}$/.test(s.start||'')?s.start:nextDueOnOrAfter(dueDay,iso(new Date()),frequency,businessDayShift));
   return {id:s.id||uid(),name:String(s.name||'Bill').trim()||'Bill',
     amount:Math.round(Math.abs(Number(s.amount)||0)*100)/100,
     currency:normalizeCurrency(s.currency)||ledger.baseCurrency,
     accountId:resolve(s.accountId,s.from,'BANK'),
     categoryId:resolve(s.categoryId,s.to,'EXPENSE'),
-    dueDay,frequency,nextDate,autopay:!!s.autopay,note:String(s.note||''),
+    dueDay,frequency,nextDate,businessDayShift,autopay:!!s.autopay,note:String(s.note||''),
     enabled:s.enabled!==false,lastPaidDate:s.lastPaidDate||''};
 }
 export function normalizeScheduled(ledger){
@@ -72,10 +94,13 @@ export function deleteBill(ledger,id){
 export function upcomingBills(ledger,fromStr=iso(new Date()),days=60){
   const from=parseDate(fromStr),until=new Date(from);until.setUTCDate(until.getUTCDate()+days);
   return ledger.scheduled.filter(b=>b.enabled!==false)
-    .map(b=>({...b,accountPath:b.accountId?accountPath(ledger,b.accountId):'',
+    .map(b=>{const effectiveDate=effectiveDueDate(b);
+      return {...b,effectiveDate,nominalDate:b.nextDate,shifted:effectiveDate!==b.nextDate,
+      accountPath:b.accountId?accountPath(ledger,b.accountId):'',
       categoryPath:b.categoryId?accountPath(ledger,b.categoryId):'',
-      overdue:b.nextDate<fromStr,dueSoon:b.nextDate>=fromStr&&parseDate(b.nextDate)<=until}))
-    .sort((a,b)=>a.nextDate.localeCompare(b.nextDate)||a.name.localeCompare(b.name));
+      overdue:effectiveDate<fromStr,
+      dueSoon:effectiveDate>=fromStr&&parseDate(effectiveDate)<=until};})
+    .sort((a,b)=>a.effectiveDate.localeCompare(b.effectiveDate)||a.name.localeCompare(b.name));
 }
 // Advance a bill after payment; returns the paid occurrence date.
 export function advanceBill(ledger,id,paidDate){
@@ -84,7 +109,8 @@ export function advanceBill(ledger,id,paidDate){
   if(bill.frequency==='once')bill.enabled=false;
   else{let next=addFrequency(bill.nextDate,bill.frequency,bill.dueDay);
     // If paid late by more than one period, skip to the first future date.
-    let guard=0;while(next<=bill.lastPaidDate&&guard++<60)next=addFrequency(next,bill.frequency,bill.dueDay);
+    let guard=0;while(effectiveDueDate(next,bill.businessDayShift)<=bill.lastPaidDate&&guard++<60)
+      next=addFrequency(next,bill.frequency,bill.dueDay);
     bill.nextDate=next;}
   ledger.audit.push({at:new Date().toISOString(),action:'bill-paid',description:bill.name});
   return bill;

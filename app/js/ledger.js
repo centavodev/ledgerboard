@@ -84,6 +84,43 @@ export function monthlySummary(ledger,fx=null,base=ledger.baseCurrency){
       if(a.type==='EXPENSE')out.get(m).expenses+=conv;}}
   return [...out.values()].sort((a,b)=>a.month.localeCompare(b.month)).map(r=>({...r,net:r.income-r.expenses}));
 }
+
+// Income/expense report grouped by category account or by payee
+// (transaction description, whitespace/case-normalized). Amounts are
+// converted to base; splits with no FX rate are excluded and counted in
+// `missing` (never summed 1:1). Refunds/reversals net against the group.
+export function incomeExpenseReport(ledger,{kind='expense',groupBy='category',from='',to='',fx=null,base=ledger?.baseCurrency}={}){
+  const type=kind==='income'?'INCOME':'EXPENSE';
+  const byId=new Map((ledger?.accounts||[]).map(a=>[a.id,a]));
+  const groups=new Map();let missing=0;
+  const add=(key,label,amount,txId,extra={})=>{
+    let g=groups.get(key);
+    if(!g){g={label,amount:0,count:0,txIds:new Set(),...extra};groups.set(key,g);}
+    g.amount+=amount;if(!g.txIds.has(txId)){g.txIds.add(txId);g.count++;}};
+  for(const tx of ledger?.transactions||[]){
+    if(from&&tx.date<from)continue;
+    if(to&&tx.date>to)continue;
+    let payeeAmount=0,payeeHit=false;
+    for(const s of tx.splits||[]){
+      const a=byId.get(s.accountId);if(!a||a.type!==type)continue;
+      const conv=convertAmount(s.value,tx.currency||a.currency,base,fx);
+      if(conv==null){missing++;continue;}
+      const amount=kind==='income'?-conv:conv;
+      if(groupBy==='payee'){payeeAmount+=amount;payeeHit=true;}
+      else{const path=accountPath(ledger,a.id);
+        add(path,path.split(':').pop(),amount,tx.id,{account:path,title:path});}
+    }
+    if(groupBy==='payee'&&payeeHit){
+      const label=String(tx.description||'').trim().replace(/\s+/g,' ')||'(no description)';
+      add(label.toLowerCase(),label,payeeAmount,tx.id,{payee:label});
+    }
+  }
+  const rows=[...groups.values()].map(({txIds,...r})=>r)
+    .sort((a,b)=>b.amount-a.amount);
+  return {kind,groupBy,rows,total:rows.reduce((a,r)=>a+r.amount,0),
+    count:rows.reduce((a,r)=>a+r.count,0),missing};
+}
+
 export function dedupeKey(tx){return [tx.date,tx.description.toLowerCase(),tx.splits.map(s=>s.value.toFixed(2)).sort().join('/')].join('|');}
 export const ACCOUNT_TYPES=['BANK','CASH','ASSET','LIABILITY','CREDIT','INCOME','EXPENSE','EQUITY','STOCK','MUTUAL'];
 export function inferAccountType(root){

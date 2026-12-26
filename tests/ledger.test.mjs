@@ -2,7 +2,7 @@ import test from 'node:test';import assert from 'node:assert/strict';import fs f
 import {sampleLedger} from '../app/js/sample.js';
 import {parseGnuCashXML,parseCSV,guessMapping,csvToTransactions} from '../app/js/parsers.js';
 import {exportCSV,exportJSON,exportGnuCashXML} from '../app/js/exporters.js';
-import {balances,postTransaction,undoLast,ensureAccount,accountPath} from '../app/js/ledger.js';
+import {balances,postTransaction,undoLast,ensureAccount,accountPath,incomeExpenseReport} from '../app/js/ledger.js';
 
 test('sample ledger balances and every transaction balances',()=>{
   const L=sampleLedger();assert.ok(L.transactions.length>30);
@@ -266,4 +266,25 @@ test('add account UI present in accounts panel and settings',()=>{
     assert.match(html,new RegExp(`id="${id}"`));
   assert.match(app,/openAddAccount/);assert.match(app,/addAccount\(ledger/);
   assert.match(app,/saveBack\(note\)/);assert.match(app,/Account not added:/);
+});
+
+test('income/expense report by payee and category, period + FX',()=>{
+  const L=sampleLedger();
+  const payee=incomeExpenseReport(L,{kind:'expense',groupBy:'payee'});
+  const cat=incomeExpenseReport(L,{kind:'expense',groupBy:'category'});
+  assert.ok(payee.rows.length>=3);assert.ok(cat.rows.length>1);
+  assert.ok(Math.abs(payee.total-cat.total)<0.01);
+  assert.ok(payee.rows.every(r=>r.payee&&r.count>=1));
+  const one=incomeExpenseReport(L,{kind:'expense',groupBy:'payee',
+    from:'2026-01-01',to:'2026-01-31'});
+  assert.ok(one.total<=payee.total);
+  const inc=incomeExpenseReport(L,{kind:'income',groupBy:'payee'});
+  assert.ok(inc.total>0);assert.ok(inc.rows[0].amount>=inc.rows.at(-1).amount);
+  const html=fs.readFileSync(new URL('../app/index.html',import.meta.url),'utf8');
+  const app=fs.readFileSync(new URL('../app/js/app.js',import.meta.url),'utf8');
+  for(const id of ['report-range','report-month','report-year','report-from','report-to',
+    'report-mode-income','report-mode-expense'])
+    assert.match(html,new RegExp(`id="${id}"`));
+  assert.match(html,/By payee/);assert.match(app,/data-report-payee/);
+  assert.match(app,/txExactDesc/);assert.match(app,/reportPeriod=\{type:'custom'/);
 });

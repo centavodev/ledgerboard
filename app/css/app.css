@@ -42,3 +42,16 @@ textarea{background:var(--panel);color:var(--text);border:1px solid var(--input-
 @media(max-width:900px){.unsaved-banner{top:104px;margin:10px 10px 0}}
 .card-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.card-head h2{margin:0}
 #add-account-form{flex-direction:column;align-items:stretch}#add-account-form label{width:100%}
+
+.report-controls{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:10px 0}
+.report-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+@media(max-width:900px){.report-grid{grid-template-columns:1fr}}
+.bar-row{display:grid;grid-template-columns:minmax(90px,140px) 1fr 96px;gap:8px;align-items:center;
+ width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:5px 4px;color:var(--text);font-size:13px}
+.bar-row:hover{background:var(--panel)}
+.bar-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar-amt{text-align:right;white-space:nowrap}
+.bar{height:12px;background:var(--panel);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent)}
+.report-total{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--border);
+ padding-top:8px;margin-top:8px}

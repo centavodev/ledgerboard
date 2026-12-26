@@ -30,6 +30,11 @@ about/privacy all live in the Settings menu:
 
 - Account tree with subtotal balances; click an account for its register with
   running balance; transaction search; monthly income/expense chart; KPIs
+- **Reports**: Top income/expenses grouped **by category or by payee**
+  (transaction description), with period presets, specific month/year, and
+  custom month range synced to the Overview chart/KPIs; totals, counts, and
+  shares in the selected base currency. Click a payee to filter transactions
+  to that payee in the period, or a category to open its register
 - **Add account** (Accounts panel or ⚙ Settings): name/path, parent, type,
   required currency selector, optional opening balance (posted against
   Equity:Opening Balances); missing parents are created, duplicates rejected,

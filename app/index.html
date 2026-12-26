@@ -61,8 +61,32 @@
 <aside class="card"><div class="card-head"><h2>Accounts</h2><button id="btn-add-account" type="button">＋ Add account</button></div><input id="acct-search" placeholder="Search accounts…"><div id="accounts"></div></aside>
 <div class="col">
 <section class="card"><h2>Overview</h2><div id="kpis"></div><p class="hint" id="fx-note"></p><canvas id="chart" height="160"></canvas></section>
+<section class="card" id="reports-card"><div class="card-head"><h2>Reports</h2><span class="hint" id="report-period-label"></span></div>
+<div class="report-controls">
+<label>Period <select id="report-range" aria-label="Report period">
+<option value="12m" selected>Last 12 months</option><option value="ytd">Year to date</option>
+<option value="month">Latest month</option><option value="lastmonth">Previous month</option>
+<option value="lastyear">Previous year</option><option value="36m">Last 36 months</option>
+<option value="all">All history</option></select></label>
+<label>Month <select id="report-month" aria-label="Report specific month"><option value="">Specific month…</option></select></label>
+<label>Year <select id="report-year" aria-label="Report specific year"><option value="">Specific year…</option></select></label>
+<label>Custom from <input type="month" id="report-from" aria-label="Report custom start month"></label>
+<label>to <input type="month" id="report-to" aria-label="Report custom end month"></label>
+</div>
+<p class="hint">Period applies to Reports and the Overview chart/KPIs. Amounts use the base currency from Settings.</p>
+<div class="report-grid">
+<div><div class="card-head"><h3>Top income</h3><label class="hint">Group by
+<select id="report-mode-income" aria-label="Group income report by"><option value="category">By category</option><option value="payee">By payee</option></select></label></div>
+<div id="report-income"></div></div>
+<div><div class="card-head"><h3>Top expenses</h3><label class="hint">Group by
+<select id="report-mode-expense" aria-label="Group expense report by"><option value="category">By category</option><option value="payee">By payee</option></select></label></div>
+<div id="report-expense"></div></div>
+</div>
+<p class="hint">Payee is the transaction description; refunds/reversals are netted. Click a payee to filter transactions to that payee in the selected period, or a category to open its register.</p>
+</section>
 <section class="card"><h2>Transactions / register</h2>
 <input id="tx-search" placeholder="Search description…"> <span id="register-title"></span>
+<span id="tx-filter" class="hint" hidden></span><button id="tx-filter-clear" type="button" hidden>Clear report filter</button>
 <table><thead><tr><th>Date</th><th>Description</th><th>Counterpart</th><th class="num">Amount</th><th class="num">Balance</th></tr></thead><tbody id="tx-body"></tbody></table></section>
 <section class="card"><h2>Post transaction</h2>
 <form id="post-form"><label>Date <input type="date" id="p-date" required></label>

@@ -1,6 +1,10 @@
 # Changelog
 
 ## 0.1.0
+- Reports card: Top income/expenses by category or payee (description),
+  period presets + specific month/year + custom month range synced to
+  Overview, base-currency totals/counts/shares, click payee to filter
+  transactions in-period or category to open its register
 - First setup starts empty: create/import a book, or explicitly load sample data (no fictional data by default)
 - Add account button (Accounts panel + Settings menu): name/path, parent
   selector, account type, required currency selector, optional opening

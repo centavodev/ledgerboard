@@ -1,4 +1,4 @@
-import {balances,displayBalance,accountPath,postTransaction,undoLast,monthlySummary,isCreditNormal,ledgerCurrencies,splitNativeValue,emptyLedger,ensureAccount,addAccount,inferAccountType} from './ledger.js';
+import {balances,displayBalance,accountPath,postTransaction,undoLast,monthlySummary,incomeExpenseReport,isCreditNormal,ledgerCurrencies,splitNativeValue,emptyLedger,ensureAccount,addAccount,inferAccountType} from './ledger.js';
 import {normalizeScheduled,upsertBill,deleteBill,upcomingBills,advanceBill,nextDueOnOrAfter} from './scheduler.js';
 import {COMMON_CURRENCIES,convertAmount,fetchFrankfurter,missingCurrencies,normalizeCurrency,rebaseFx} from './fx.js';
 import {parseGnuCashXML,readMaybeGzip,parseCSV,parseBookCSV,guessMapping,csvToTransactions} from './parsers.js';
@@ -6,6 +6,7 @@ import {exportCSV,exportBookCSV,exportJSON,exportGnuCashXML,download} from './ex
 import {sampleLedger} from './sample.js';
 const $=id=>document.getElementById(id);
 let ledger=null,ledgerIsDemo=false,fileHandle=null,fileFormat=null,fileMeta=null,pendingRaw=null,selectedAccount=null,pendingCSV=null,toastTimer=null,unsavedChanges=false,unsavedReason='';
+let reportPeriod={type:'preset',value:'12m'},reportMode={income:'category',expense:'category'},txExactDesc='',txDateFrom='',txDateTo='';
 const store={get(k){try{return localStorage.getItem(k);}catch{return null;}},
   set(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k);}catch{}}};
 const prefs={theme:store.get('ledgerboard-theme')||'system',
@@ -135,7 +136,7 @@ function applyTheme(){if(prefs.theme==='system')document.documentElement.removeA
 function closeSettings(){$('settings-menu').hidden=true;$('btn-settings').setAttribute('aria-expanded','false');}
 function toggleSettings(force){const menu=$('settings-menu'),open=force??menu.hidden;
   menu.hidden=!open;$('btn-settings').setAttribute('aria-expanded',String(open));}
-function renderAll(){renderAccounts();renderKPIs();renderTx();renderForm();renderScheduled();renderAudit();}
+function renderAll(){renderAccounts();renderKPIs();renderReports();renderTx();renderForm();renderScheduled();renderAudit();}
 function renderAccounts(){
   const q=$('acct-search').value.toLowerCase();const base=baseCurrency();
   const {total,totalBase,missing}=balances(ledger,currentFx(),base);
@@ -156,11 +157,18 @@ function renderKPIs(){
   for(const a of ledger.accounts){if(a.parentId)continue;
     if(a.type==='ASSET'||a.type==='BANK'||a.type==='CASH')assets+=totalBase.get(a.id)||0;
     if(a.type==='LIABILITY'||a.type==='CREDIT')liab+=-(totalBase.get(a.id)||0);}
-  $('kpis').innerHTML=`<span>Net worth <b>${fmt(assets-liab,base)}</b></span><span>Assets ${fmt(assets,base)}</span><span>Liabilities ${fmt(liab,base)}</span>`;
+  const period=reportRange();
+  const inc=incomeExpenseReport(ledger,{kind:'income',from:period.from,to:period.to,fx:currentFx(),base});
+  const exp=incomeExpenseReport(ledger,{kind:'expense',from:period.from,to:period.to,fx:currentFx(),base});
+  $('kpis').innerHTML=`<span>Net worth <b>${fmt(assets-liab,base)}</b></span><span>Assets ${fmt(assets,base)}</span><span>Liabilities ${fmt(liab,base)}</span>`
+    +`<span>Income · ${esc(period.label)} <b class="pos">${fmt(inc.total,base)}</b></span>`
+    +`<span>Expenses · ${esc(period.label)} <b class="neg">${fmt(exp.total,base)}</b></span>`
+    +`<span>Net <b class="${inc.total-exp.total<0?'neg':'pos'}">${fmt(inc.total-exp.total,base)}</b></span>`;
   const fx=currentFx();
   $('fx-note').textContent=missing.length?`⚠ No FX rate for ${missing.join(', ')} — those balances are excluded from ${base} totals. Refresh FX or set a manual rate in Settings.`
     :(ledgerCurrencies(ledger).length>1?`Converted to ${base}${fx?` · FX ${fx.source||''} ${fx.date||''}`:''}. Native amounts shown on accounts/register.`:'');
-  const m=monthlySummary(ledger,currentFx(),base).slice(-12),cv=$('chart'),ctx=cv.getContext('2d');
+  const m=monthlySummary(ledger,currentFx(),base)
+    .filter(r=>r.month>=period.fromMonth&&r.month<=period.toMonth),cv=$('chart'),ctx=cv.getContext('2d');
   cv.width=cv.clientWidth||700;ctx.clearRect(0,0,cv.width,cv.height);
   const max=Math.max(1,...m.map(r=>Math.max(r.income,r.expenses))),bw=cv.width/Math.max(1,m.length)/3;
   m.forEach((r,i)=>{const x=i*bw*3+8,h1=r.income/max*130,h2=r.expenses/max*130;
@@ -168,6 +176,79 @@ function renderKPIs(){
     ctx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--muted').trim()||'#93a0bd';
     ctx.font='10px system-ui';ctx.fillText(r.month.slice(2),x,160);});
 }
+
+const monthAdd=(month,delta)=>{const d=new Date(Date.UTC(+month.slice(0,4),+month.slice(5,7)-1+delta,1));
+  return d.toISOString().slice(0,7);};
+const monthLabel=month=>new Date(month+'-02T00:00').toLocaleDateString(undefined,{month:'short',year:'numeric'});
+const monthEnd=month=>{const d=new Date(Date.UTC(+month.slice(0,4),+month.slice(5,7),0));
+  return d.toISOString().slice(0,10);};
+function reportRange(){
+  const months=[...new Set((ledger?.transactions||[]).map(t=>t.date.slice(0,7)))].sort();
+  const latest=months[months.length-1]||new Date().toISOString().slice(0,7);
+  const first=months[0]||latest;let fromMonth=first,toMonth=latest,label='All history';
+  if(reportPeriod.type==='month'){fromMonth=toMonth=reportPeriod.value;label=monthLabel(fromMonth);}
+  else if(reportPeriod.type==='year'){fromMonth=reportPeriod.value+'-01';toMonth=reportPeriod.value+'-12';label=reportPeriod.value;}
+  else if(reportPeriod.type==='custom'){fromMonth=reportPeriod.from;toMonth=reportPeriod.to;
+    label=monthLabel(fromMonth)+' – '+monthLabel(toMonth);}
+  else switch(reportPeriod.value){
+    case 'month':fromMonth=toMonth=latest;label='Latest month ('+monthLabel(latest)+')';break;
+    case 'lastmonth':fromMonth=toMonth=monthAdd(latest,-1);label='Previous month ('+monthLabel(fromMonth)+')';break;
+    case 'ytd':fromMonth=latest.slice(0,4)+'-01';toMonth=latest;label=latest.slice(0,4)+' year to date';break;
+    case 'lastyear':{const y=String(+latest.slice(0,4)-1);fromMonth=y+'-01';toMonth=y+'-12';label=y;break;}
+    case '36m':fromMonth=monthAdd(latest,-35);toMonth=latest;label='Last 36 months';break;
+    case 'all':fromMonth=first;toMonth=latest;label='All history';break;
+    default:fromMonth=monthAdd(latest,-11);toMonth=latest;label='Last 12 months';}
+  return {fromMonth,toMonth,from:fromMonth+'-01',to:monthEnd(toMonth),label,months};}
+function renderReportPanel(kind,period){
+  const base=baseCurrency();
+  const d=incomeExpenseReport(ledger,{kind,groupBy:reportMode[kind],
+    from:period.from,to:period.to,fx:currentFx(),base});
+  const rows=d.rows.slice(0,reportMode[kind]==='payee'?15:10);
+  const shown=rows.reduce((a,r)=>a+r.amount,0);
+  const max=Math.max(1,...rows.map(r=>Math.abs(r.amount)));
+  const noun=reportMode[kind]==='payee'?'payees':'categories';
+  const html=rows.map(r=>{
+    const share=d.total?Math.abs(r.amount/d.total*100):0;
+    const meta=`${r.count.toLocaleString()} txn${r.count===1?'':'s'} · ${share.toFixed(1)}%`;
+    const attrs=r.payee?`data-report-payee="${encodeURIComponent(r.payee)}"`
+      :`data-report-account="${encodeURIComponent(r.account)}"`;
+    return `<button type="button" class="bar-row" ${attrs} title="${esc(r.title||r.label)}">
+      <span class="bar-label">${esc(r.label)}<br><span class="hint">${meta}</span></span>
+      <span class="bar"><i style="width:${Math.min(100,Math.abs(r.amount)/max*100)}%"></i></span>
+      <span class="bar-amt ${r.amount<0?'neg':''}">${fmt(r.amount,base)}</span></button>`;}).join('')
+    ||'<p class="hint">No data in this period.</p>';
+  return html+`<div class="report-total"><span>Total · ${esc(period.label)}<br>
+    <span class="hint">top ${rows.length} of ${d.rows.length.toLocaleString()} ${noun} · ${d.count.toLocaleString()} transactions · shown ${fmt(shown,base)}${d.missing?' · ⚠ '+d.missing+' split(s) excluded, no FX rate':''}</span></span>
+    <b>${fmt(d.total,base)}</b></div>`;}
+function renderReports(){
+  if(!ledger)return;const period=reportRange();
+  $('report-period-label').textContent=period.label+' · '+baseCurrency();
+  const monthSel=$('report-month'),yearSel=$('report-year');
+  const monthVal=reportPeriod.type==='month'?reportPeriod.value:'';
+  const yearVal=reportPeriod.type==='year'?reportPeriod.value:'';
+  monthSel.innerHTML='<option value="">Specific month…</option>'+period.months.slice().reverse()
+    .map(m=>`<option value="${m}" ${m===monthVal?'selected':''}>${monthLabel(m)}</option>`).join('');
+  yearSel.innerHTML='<option value="">Specific year…</option>'
+    +[...new Set(period.months.map(m=>m.slice(0,4)))].reverse()
+    .map(y=>`<option value="${y}" ${y===yearVal?'selected':''}>${y}</option>`).join('');
+  $('report-range').value=reportPeriod.type==='preset'?reportPeriod.value:'';
+  if(reportPeriod.type==='custom'){$('report-from').value=reportPeriod.from;$('report-to').value=reportPeriod.to;}
+  else{$('report-from').value='';$('report-to').value='';}
+  for(const kind of ['income','expense']){
+    $('report-mode-'+kind).value=reportMode[kind];
+    $('report-'+kind).innerHTML=renderReportPanel(kind,period);}
+  document.querySelectorAll('[data-report-payee]').forEach(el=>el.onclick=()=>{
+    const payee=decodeURIComponent(el.dataset.reportPayee);
+    selectedAccount=null;txExactDesc=payee;txDateFrom=period.from;txDateTo=period.to;
+    $('tx-search').value=payee;renderTx();
+    $('tx-body').scrollIntoView({behavior:'smooth',block:'center'});});
+  document.querySelectorAll('[data-report-account]').forEach(el=>el.onclick=()=>{
+    const path=decodeURIComponent(el.dataset.reportAccount);
+    const acct=ledger.accounts.find(a=>accountPath(ledger,a.id)===path);
+    if(!acct)return;selectedAccount=acct.id;txExactDesc='';txDateFrom='';txDateTo='';
+    $('tx-search').value='';renderTx();
+    $('tx-body').scrollIntoView({behavior:'smooth',block:'center'});});}
+
 function renderTx(){
   const q=$('tx-search').value.toLowerCase();const byId=new Map(ledger.accounts.map(a=>[a.id,a]));
   const base=baseCurrency(),fx=currentFx();let rows=[];
@@ -194,7 +275,16 @@ function renderTx(){
       return {tx,amount:conv??Math.abs(big?.value||0),balance:null,missingFx:conv==null,
         nativeAmount:Math.abs(big?.value||0),nativeCurrency:normalizeCurrency(tx.currency)||base,
         counterpart:tx.splits.map(s=>accountPath(ledger,s.accountId)).join(' ↔ ')};});}
-  rows=rows.filter(r=>r.tx.description.toLowerCase().includes(q)).slice(0,200);
+  rows=rows.filter(r=>{
+    if(txDateFrom&&r.tx.date<txDateFrom)return false;
+    if(txDateTo&&r.tx.date>txDateTo)return false;
+    if(txExactDesc){
+      const desc=r.tx.description.trim().replace(/\s+/g,' ')||'(no description)';
+      return desc.toLowerCase()===txExactDesc.toLowerCase();}
+    return r.tx.description.toLowerCase().includes(q);}).slice(0,200);
+  const filterText=txExactDesc?`Report filter: ${txExactDesc} · ${txDateFrom} to ${txDateTo}`:'';
+  $('tx-filter').textContent=filterText;$('tx-filter').hidden=!filterText;
+  $('tx-filter-clear').hidden=!filterText;
   $('tx-body').innerHTML=rows.map(r=>{
     const native=(r.nativeCurrency&&r.nativeCurrency!==base)
       ?`<div class="path">${fmt(r.nativeAmount,r.nativeCurrency)}${r.balance!=null?` · bal ${fmt(r.nativeBalance,r.nativeCurrency)}`:''}</div>`:'';
@@ -520,7 +610,7 @@ $('btn-fx-refresh').onclick=()=>refreshFx(true);
 for(const id of ['p-currency','p-from','p-to','p-amount'])
   document.addEventListener('change',e=>{if(e.target.id===id)updatePostFxNote();});
 document.addEventListener('input',e=>{if(e.target.id==='p-amount')updatePostFxNote();});
-$('btn-reset-layout').onclick=()=>{closeSettings();selectedAccount=null;$('acct-search').value='';$('tx-search').value='';
+$('btn-reset-layout').onclick=()=>{closeSettings();selectedAccount=null;txExactDesc='';txDateFrom='';txDateTo='';$('acct-search').value='';$('tx-search').value='';
   if(ledger)renderAll();window.scrollTo({top:0,behavior:'smooth'});toast('Layout reset.');};
 $('btn-about').onclick=()=>{closeSettings();const d=$('about-dialog');
   if(typeof d.showModal==='function')d.showModal();else d.setAttribute('open','');};
@@ -528,8 +618,23 @@ $('toast-close').onclick=()=>{$('toast').hidden=true;};
 const drop=$('drop');drop.ondragover=e=>{e.preventDefault();drop.classList.add('over');};
 drop.ondragleave=()=>drop.classList.remove('over');
 drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');const f=e.dataTransfer.files[0];if(f)openFile(f);};
+$('report-range').onchange=e=>{if(!e.target.value||!ledger)return;
+  reportPeriod={type:'preset',value:e.target.value};renderKPIs();renderReports();};
+$('report-month').onchange=e=>{if(!e.target.value||!ledger)return;
+  reportPeriod={type:'month',value:e.target.value};renderKPIs();renderReports();};
+$('report-year').onchange=e=>{if(!e.target.value||!ledger)return;
+  reportPeriod={type:'year',value:e.target.value};renderKPIs();renderReports();};
+const reportCustom=()=>{const from=$('report-from').value,to=$('report-to').value;
+  if(!from||!to||!ledger)return;
+  reportPeriod={type:'custom',from:from<=to?from:to,to:from<=to?to:from};
+  renderKPIs();renderReports();};
+$('report-from').onchange=reportCustom;$('report-to').onchange=reportCustom;
+for(const kind of ['income','expense'])
+  $('report-mode-'+kind).onchange=e=>{reportMode[kind]=e.target.value;if(ledger)renderReports();};
+$('tx-filter-clear').onclick=()=>{txExactDesc='';txDateFrom='';txDateTo='';
+  $('tx-search').value='';if(ledger)renderTx();};
 $('acct-search').oninput=()=>ledger&&renderAccounts();
-$('tx-search').oninput=()=>ledger&&renderTx();
+$('tx-search').oninput=()=>{txExactDesc='';ledger&&renderTx();};
 $('post-form').onsubmit=e=>{e.preventDefault();if(!ledger)return;
   if(prefs.backup)download(`backup-${new Date().toISOString().replace(/[:.]/g,'-')}.json`,exportJSON(ledger),'application/json');
   const amount=Number($('p-amount').value);

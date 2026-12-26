@@ -1,0 +1,12 @@
+{
+  "name": "ledgerboard",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Local-first finance dashboard for GnuCash books and CSV ledgers",
+  "scripts": {
+    "test": "node --test tests/ledger.test.mjs",
+    "serve": "python3 -m http.server 8080 --directory app"
+  }
+}

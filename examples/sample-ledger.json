@@ -1,0 +1,1019 @@
+{
+  "version": 1,
+  "baseCurrency": "USD",
+  "accounts": [
+    {
+      "id": "385b94a2f8df4c9e9d09b0527ff0c991",
+      "name": "Assets",
+      "type": "ASSET",
+      "parentId": null,
+      "currency": "USD",
+      "placeholder": true
+    },
+    {
+      "id": "ebca94f99cee4329a7d172f868ae6a61",
+      "name": "Checking",
+      "type": "BANK",
+      "parentId": "385b94a2f8df4c9e9d09b0527ff0c991",
+      "currency": "USD",
+      "placeholder": false
+    },
+    {
+      "id": "b0123e20bceb47678eeea230b25557b0",
+      "name": "Savings",
+      "type": "BANK",
+      "parentId": "385b94a2f8df4c9e9d09b0527ff0c991",
+      "currency": "USD",
+      "placeholder": false
+    },
+    {
+      "id": "fb01536864574715969ae54629432015",
+      "name": "Liabilities",
+      "type": "LIABILITY",
+      "parentId": null,
+      "currency": "USD",
+      "placeholder": true
+    },
+    {
+      "id": "3614eee21d694fba8b4f383da92ba276",
+      "name": "Credit Card",
+      "type": "CREDIT",
+      "parentId": "fb01536864574715969ae54629432015",
+      "currency": "USD",
+      "placeholder": false
+    },
+    {
+      "id": "dd75e2e26e0b44a6a2a9219990323a63",
+      "name": "Income",
+      "type": "INCOME",
+      "parentId": null,
+      "currency": "USD",
+      "placeholder": true
+    },
+    {
+      "id": "d8e94e31471e4e1d82c5dbdcad6080e0",
+      "name": "Salary",
+      "type": "INCOME",
+      "parentId": "dd75e2e26e0b44a6a2a9219990323a63",
+      "currency": "USD",
+      "placeholder": false
+    },
+    {
+      "id": "a8747fe977d74444a5dccd21b31cc51d",
+      "name": "Expenses",
+      "type": "EXPENSE",
+      "parentId": null,
+      "currency": "USD",
+      "placeholder": true
+    },
+    {
+      "id": "080d2420540b48f5b362e1ce73ab6773",
+      "name": "Rent",
+      "type": "EXPENSE",
+      "parentId": "a8747fe977d74444a5dccd21b31cc51d",
+      "currency": "USD",
+      "placeholder": false
+    },
+    {
+      "id": "f4115c02cfca4e4b94b9105a7427088e",
+      "name": "Groceries",
+      "type": "EXPENSE",
+      "parentId": "a8747fe977d74444a5dccd21b31cc51d",
+      "currency": "USD",
+      "placeholder": false
+    },
+    {
+      "id": "530e5ba06c9d4c51ac9094c1cda0d351",
+      "name": "Dining",
+      "type": "EXPENSE",
+      "parentId": "a8747fe977d74444a5dccd21b31cc51d",
+      "currency": "USD",
+      "placeholder": false
+    },
+    {
+      "id": "6c6a2d1451974542af35c7de27d29aa6",
+      "name": "Equity",
+      "type": "ASSET",
+      "parentId": null,
+      "currency": "USD",
+      "placeholder": true
+    },
+    {
+      "id": "f9847a72fdce45ecbb880c7b546b45cb",
+      "name": "Opening Balances",
+      "type": "EQUITY",
+      "parentId": "6c6a2d1451974542af35c7de27d29aa6",
+      "currency": "USD",
+      "placeholder": false
+    }
+  ],
+  "transactions": [
+    {
+      "id": "e33358e34d534400ac21d86d0a045f2f",
+      "date": "2026-01-01",
+      "description": "Opening balance",
+      "currency": "USD",
+      "splits": [
+        {
+          "id": "024a5059bcc74bb1bdb7162568943563",
+          "accountId": "ebca94f99cee4329a7d172f868ae6a61",
+          "value": 5000,
+          "quantity": 5000,
+          "memo": "",
+          "state": "n"
+        },
+        {
+          "id": "8a8cfcc768ae4d85a7d5d825e877971f",
+          "accountId": "f9847a72fdce45ecbb880c7b546b45cb",
+          "value": -5000,
+          "quantity": -5000,
+          "memo": "",
+          "state": "n"
+        }
+      ]
+    },
+    {
+      "id": "549a3f24091c48e48949c083aeebe3d9",
+      "date": "2026-01-01",
+      "description": "Monthly salary",
+      "currency": "USD",
+      "splits": [
+        {
+          "id": "1f0bbd2b4c404551b8f6954c051aee05",
+          "accountId": "ebca94f99cee4329a7d172f868ae6a61",
+          "value": 4200,
+          "quantity": 4200,
+          "memo": "",
+          "state": "n"
+        },
+        {
+          "id": "9d50d8e2cada479c90920c64db4e5092",
+          "accountId": "d8e94e31471e4e1d82c5dbdcad6080e0",
+          "value": -4200,
+          "quantity": -4200,
+          "memo": "",
+          "state": "n"
+        }
+      ]
+    },
+    {
+      "id": "7cc9d75dc3784f3384c8699d83d2e1f7",
+      "date": "2026-01-03",
+      "description": "Rent",
+      "currency": "USD",
+      "splits": [
+        {
+          "id": "178c5268877c45128eab483056075633",
+          "accountId": "080d2420540b48f5b362e1ce73ab6773",
+          "value": 1450,
+          "quantity": 1450,
+          "memo": "",
+          "state": "n"
+        },
+        {
+          "id": "85ea5ad7b06d40b3a2ac5e6bf9e8e75d",
+          "accountId": "ebca94f99cee4329a7d172f868ae6a61",
+          "value": -1450,
+          "quantity": -1450,
+          "memo": "",
+          "state": "n"
+        }
+      ]
+    },
+    {
+      "id": "3fd23316c85a49188a00031f02f714ab",
+      "date": "2026-01-07",
+      "description": "Market Basket",
+      "currency": "USD",
+      "splits": [
+        {
+          "id": "9166287f65984fb6a104b35efda4cee9",
+          "accountId": "f4115c02cfca4e4b94b9105a7427088e",
+          "value": 183.44,
+          "quantity": 183.44,
+          "memo": "",
+          "state": "n"
+        },
+        {
+          "id": "c92bec95926a46d489e6b03fdd99c296",
+          "accountId": "3614eee21d694fba8b4f383da92ba276",
+          "value": -183.44,
+          "quantity": -183.44,
+          "memo": "",
+          "state": "n"
+        }
+      ]
+    },
+    {
+      "id": "c58c16ae363048c09abb4db2e4a9d833",
+      "date": "2026-01-12",
+      "description": "Cafe Luna",
+      "currency": "USD",
+      "splits": [
+        {
+          "id": "c2c27a1dcc8e491a8b56023ec12a39d5",
+          "accountId": "530e5ba06c9d4c51ac9094c1cda0d351",
+          "value": 36.5,
+          "quantity": 36.5,
+          "memo": "",
+          "state": "n"
+        },
+        {
+          "id": "e6e4e2a1ac604015a44cffebbea0145c",
+          "accountId": "3614eee21d694fba8b4f383da92ba276",
+          "value": -36.5,
+          "quantity": -36.5,
+          "memo": "",
+          "state": "n"
+        }
+      ]
+    },
+    {
+      "id": "af53474b701242968c67d682f19d5c79",
+      "date": "2026-01-15",
+      "description": "Transfer to savings",
+      "currency": "USD",
+      "splits": [
+        {
+          "id": "fb974efd294c4360ae220ca1f53b9c8a",
+          "accountId": "b0123e20bceb47678eeea230b25557b0",
+          "value": 600,
+          "quantity": 600,
+          "memo": "",
+          "state": "n"
+        },
+        {
+          "id": "88f9d390071b427e91a35aa3a4ca0696",
+          "accountId": "ebca94f99cee4329a7d172f868ae6a61",
+          "value": -600,
+          "quantity": -600,
+          "memo": "",
+          "state": "n"
+        }
+      ]
+    },
+    {
+      "id": "009a5ee861404979b72d5e9a83dd25ac",
+      "date": "2026-01-20",
+      "description": "Card payment",
+      "currency": "USD",
+      "splits": [
+        {
+          "id": "50b0fb20df124153a8582a7242488002",
+          "accountId": "3614eee21d694fba8b4f383da92ba276",
+          "value": 211,
+          "quantity": 211,
+          "memo": "",
+          "state": "n"
+        },
+        {
+          "id": "028e791da0b54fb4831dfa7e2822e819",
+          "accountId": "ebca94f99cee4329a7d172f868ae6a61",
+          "value": -211,
+          "quantity": -211,
+          "memo": "",
+          "state": "n"
+        }
+      ]
+    },
+    {
+      "id": "8b541cb95fcb44dca346a67d6c742cf2",
+      "date": "2026-02-01",
+      "description": "Monthly salary",
+      "currency": "USD",
+      "splits": [
+        {
+          "id": "397a59e797694beea738c22944beb850",
+          "accountId": "ebca94f99cee4329a7d172f868ae6a61",
+          "value": 4200,
+          "quantity": 4200,
+          "memo": "",
+          "state": "n"
+        },
+        {
+          "id": "e9a5d5fb00cd4202a50ff9fb343951ba",
+          "accountId": "d8e94e31471e4e1d82c5dbdcad6080e0",
+          "value": -4200,
+          "quantity": -4200,
+          "memo": "",
+          "state": "n"
+        }
+      ]
+    },
+    {
+      "id": "b49b9f68a28e430589fb8dba18c69883",
+      "date": "2026-02-03",
+      "description": "Rent",
+      "currency": "USD",
+      "splits": [
+        {
+          "id": "464fe1a0c6fa40dbb360728ac6aa849a",
+          "accountId": "080d2420540b48f5b362e1ce73ab6773",
+          "value": 1450,
+          "quantity": 1450,
+          "memo": "",
+          "state": "n"
+        },
+        {
+          "id": "a6cd209303f84ddca2cedcc61a2fabe4",
+          "accountId": "ebca94f99cee4329a7d172f868ae6a61",
+          "value": -1450,
+          "quantity": -1450,
+          "memo": "",
+          "state": "n"
+        }
+      ]
+    },
+    {
+      "id": "ab82b3fff19b4ca2bc6e403c3e7de467",
+      "date": "2026-02-07",
+      "description": "Market Basket",
+      "currency": "USD",
+      "splits": [
+        {
+          "id": "2d75f27d59fa4d7580115f47609b5db5",
+          "accountId": "f4115c02cfca4e4b94b9105a7427088e",
+          "value": 184.44,
+          "quantity": 184.44,
+          "memo": "",
+          "state": "n"
+        },
+        {
+          "id": "0a3cd6791332420aae25578ccecaa481",
+          "accountId": "3614eee21d694fba8b4f383da92ba276",
+          "value": -184.44,
+          "quantity": -184.44,
+          "memo": "",
+          "state": "n"
+        }
+      ]
+    },
+    {
+      "id": "92956989184f48f893f3720ae60922b4",
+      "date": "2026-02-12",
+      "description": "Cafe Luna",
+      "currency": "USD",
+      "splits": [
+        {
+          "id": "807113a648cf4e9ab3fa762acb8d9173",
+          "accountId": "530e5ba06c9d4c51ac9094c1cda0d351",
+          "value": 36.5,
+          "quantity": 36.5,
+          "memo": "",
+          "state": "n"
+        },
+        {
+          "id": "cbadee25be2b447780e8d8c508a29f53",
+          "accountId": "3614eee21d694fba8b4f383da92ba276",
+          "value": -36.5,
+          "quantity": -36.5,
+          "memo": "",
+          "state": "n"
+        }
+      ]
+    },
+    {
+      "id": "815e94e8243945229a94c13fb963d27f",
+      "date": "2026-02-15",
+      "description": "Transfer to savings",
+      "currency": "USD",
+      "splits": [
+        {
+          "id": "f918f3f256524063b924c413cc2f74ae",
+          "accountId": "b0123e20bceb47678eeea230b25557b0",
+          "value": 600,
+          "quantity": 600,
+          "memo": "",
+          "state": "n"
+        },
+        {
+          "id": "0b08633aa86b443eb115d63ae7c462ad",
+          "accountId": "ebca94f99cee4329a7d172f868ae6a61",
+          "value": -600,
+          "quantity": -600,
+          "memo": "",
+          "state": "n"
+        }
+      ]
+    },
+    {
+      "id": "da0a382e256243b5ae77e3659c4dd218",
+      "date": "2026-02-20",
+      "description": "Card payment",
+      "currency": "USD",
+      "splits": [
+        {
+          "id": "6e4cbc85a5f94eb79e6ac52aedc9ca97",
+          "accountId": "3614eee21d694fba8b4f383da92ba276",
+          "value": 212,
+          "quantity": 212,
+          "memo": "",
+          "state": "n"
+        },
+        {
+          "id": "05dabedb65fc42f1ab8f9bb8d806cbdf",
+          "accountId": "ebca94f99cee4329a7d172f868ae6a61",
+          "value": -212,
+          "quantity": -212,
+          "memo": "",
+          "state": "n"
+        }
+      ]
+    },
+    {
+      "id": "dca0342b6cad45c9b048f987cc4fe92c",
+      "date": "2026-03-01",
+      "description": "Monthly salary",
+      "currency": "USD",
+      "splits": [
+        {
+          "id": "168d231df09a4723aed15b5b84755ea2",
+          "accountId": "ebca94f99cee4329a7d172f868ae6a61",
+          "value": 4200,
+          "quantity": 4200,
+          "memo": "",
+          "state": "n"
+        },
+        {
+          "id": "95fc4e4132834a2990ca60ad6439ed40",
+          "accountId": "d8e94e31471e4e1d82c5dbdcad6080e0",
+          "value": -4200,
+          "quantity": -4200,
+          "memo": "",
+          "state": "n"
+        }
+      ]
+    },
+    {
+      "id": "49335ee20f9a45398ac5519306043f68",
+      "date": "2026-03-03",
+      "description": "Rent",
+      "currency": "USD",
+      "splits": [
+        {
+          "id": "b2ed79aab85d4b9ab972a7e8480d04ba",
+          "accountId": "080d2420540b48f5b362e1ce73ab6773",
+          "value": 1450,
+          "quantity": 1450,
+          "memo": "",
+          "state": "n"
+        },
+        {
+          "id": "064542665e0c4151a5befc28a231be4b",
+          "accountId": "ebca94f99cee4329a7d172f868ae6a61",
+          "value": -1450,
+          "quantity": -1450,
+          "memo": "",
+          "state": "n"
+        }
+      ]
+    },
+    {
+      "id": "664f8253a4cf4c6c9330ea38fa9e2ec0",
+      "date": "2026-03-07",
+      "description": "Market Basket",
+      "currency": "USD",
+      "splits": [
+        {
+          "id": "55fb850c04044bfa9a096864960a0ebf",
+          "accountId": "f4115c02cfca4e4b94b9105a7427088e",
+          "value": 185.44,
+          "quantity": 185.44,
+          "memo": "",
+          "state": "n"
+        },
+        {
+          "id": "572260c5066d49a28a01faa023bc40cd",
+          "accountId": "3614eee21d694fba8b4f383da92ba276",
+          "value": -185.44,
+          "quantity": -185.44,
+          "memo": "",
+          "state": "n"
+        }
+      ]
+    },
+    {
+      "id": "b67f7d081918482fb144cedcc3f194ea",
+      "date": "2026-03-12",
+      "description": "Cafe Luna",
+      "currency": "USD",
+      "splits": [
+        {
+          "id": "aef6664cfe87405c838290470979c7d6",
+          "accountId": "530e5ba06c9d4c51ac9094c1cda0d351",
+          "value": 36.5,
+          "quantity": 36.5,
+          "memo": "",
+          "state": "n"
+        },
+        {
+          "id": "0c234b87e4c243a8a618122adca0c4df",
+          "accountId": "3614eee21d694fba8b4f383da92ba276",
+          "value": -36.5,
+          "quantity": -36.5,
+          "memo": "",
+          "state": "n"
+        }
+      ]
+    },
+    {
+      "id": "23bbe188a81d48c188257c677a1d4143",
+      "date": "2026-03-15",
+      "description": "Transfer to savings",
+      "currency": "USD",
+      "splits": [
+        {
+          "id": "f528daee348c45489f6b39048ad5eef3",
+          "accountId": "b0123e20bceb47678eeea230b25557b0",
+          "value": 600,
+          "quantity": 600,
+          "memo": "",
+          "state": "n"
+        },
+        {
+          "id": "cf4c118f845d41cd8c6fb3017d25dcab",
+          "accountId": "ebca94f99cee4329a7d172f868ae6a61",
+          "value": -600,
+          "quantity": -600,
+          "memo": "",
+          "state": "n"
+        }
+      ]
+    },
+    {
+      "id": "dcfb712eb0474b208fcee10531c8f860",
+      "date": "2026-03-20",
+      "description": "Card payment",
+      "currency": "USD",
+      "splits": [
+        {
+          "id": "9f772ff2442f41dfa66d9e11461c6c57",
+          "accountId": "3614eee21d694fba8b4f383da92ba276",
+          "value": 213,
+          "quantity": 213,
+          "memo": "",
+          "state": "n"
+        },
+        {
+          "id": "0e45653084fd4939ba7ff5a4c9599eed",
+          "accountId": "ebca94f99cee4329a7d172f868ae6a61",
+          "value": -213,
+          "quantity": -213,
+          "memo": "",
+          "state": "n"
+        }
+      ]
+    },
+    {
+      "id": "f6e269baa50e4277a9414ebdd07804f5",
+      "date": "2026-04-01",
+      "description": "Monthly salary",
+      "currency": "USD",
+      "splits": [
+        {
+          "id": "5adf2fe07366428e94b4f4cfe695429d",
+          "accountId": "ebca94f99cee4329a7d172f868ae6a61",
+          "value": 4200,
+          "quantity": 4200,
+          "memo": "",
+          "state": "n"
+        },
+        {
+          "id": "1f6bce997aed42fc8296d355704723b8",
+          "accountId": "d8e94e31471e4e1d82c5dbdcad6080e0",
+          "value": -4200,
+          "quantity": -4200,
+          "memo": "",
+          "state": "n"
+        }
+      ]
+    },
+    {
+      "id": "1ba127b98a2243559c2782663f1d6a13",
+      "date": "2026-04-03",
+      "description": "Rent",
+      "currency": "USD",
+      "splits": [
+        {
+          "id": "f7fa67f7b0a6427eac02d542e94cd786",
+          "accountId": "080d2420540b48f5b362e1ce73ab6773",
+          "value": 1450,
+          "quantity": 1450,
+          "memo": "",
+          "state": "n"
+        },
+        {
+          "id": "eb69da3ad5174d6f9f71529a4b54022f",
+          "accountId": "ebca94f99cee4329a7d172f868ae6a61",
+          "value": -1450,
+          "quantity": -1450,
+          "memo": "",
+          "state": "n"
+        }
+      ]
+    },
+    {
+      "id": "b70c379ef9b644f087aac38f8935cbe8",
+      "date": "2026-04-07",
+      "description": "Market Basket",
+      "currency": "USD",
+      "splits": [
+        {
+          "id": "fde809e4d5e94ece981b105bd6f756ee",
+          "accountId": "f4115c02cfca4e4b94b9105a7427088e",
+          "value": 186.44,
+          "quantity": 186.44,
+          "memo": "",
+          "state": "n"
+        },
+        {
+          "id": "5c3717162c804b8aa1ff6b0508cb4db1",
+          "accountId": "3614eee21d694fba8b4f383da92ba276",
+          "value": -186.44,
+          "quantity": -186.44,
+          "memo": "",
+          "state": "n"
+        }
+      ]
+    },
+    {
+      "id": "1d414216472541d18cf5c78a477a06b9",
+      "date": "2026-04-12",
+      "description": "Cafe Luna",
+      "currency": "USD",
+      "splits": [
+        {
+          "id": "550285c2bf5e46e0b66bf1e83eb9413f",
+          "accountId": "530e5ba06c9d4c51ac9094c1cda0d351",
+          "value": 36.5,
+          "quantity": 36.5,
+          "memo": "",
+          "state": "n"
+        },
+        {
+          "id": "fcc20378a034442ba1500db2eb8647ee",
+          "accountId": "3614eee21d694fba8b4f383da92ba276",
+          "value": -36.5,
+          "quantity": -36.5,
+          "memo": "",
+          "state": "n"
+        }
+      ]
+    },
+    {
+      "id": "7014a145c6174afd89413de162b8730c",
+      "date": "2026-04-15",
+      "description": "Transfer to savings",
+      "currency": "USD",
+      "splits": [
+        {
+          "id": "0f2ca51cd0cd45b8b953eb21e6848216",
+          "accountId": "b0123e20bceb47678eeea230b25557b0",
+          "value": 600,
+          "quantity": 600,
+          "memo": "",
+          "state": "n"
+        },
+        {
+          "id": "7c5c9efb17694d3ea98f0816d99d15af",
+          "accountId": "ebca94f99cee4329a7d172f868ae6a61",
+          "value": -600,
+          "quantity": -600,
+          "memo": "",
+          "state": "n"
+        }
+      ]
+    },
+    {
+      "id": "672c75bac0ba4cf3afce3ddfaee798fa",
+      "date": "2026-04-20",
+      "description": "Card payment",
+      "currency": "USD",
+      "splits": [
+        {
+          "id": "0c50492febab41c58aed57594a747b29",
+          "accountId": "3614eee21d694fba8b4f383da92ba276",
+          "value": 214,
+          "quantity": 214,
+          "memo": "",
+          "state": "n"
+        },
+        {
+          "id": "fa592aa0420a4631bcda5180b84f194c",
+          "accountId": "ebca94f99cee4329a7d172f868ae6a61",
+          "value": -214,
+          "quantity": -214,
+          "memo": "",
+          "state": "n"
+        }
+      ]
+    },
+    {
+      "id": "7ff85cbd6bf94cbdbeb3d4df5dc80bd3",
+      "date": "2026-05-01",
+      "description": "Monthly salary",
+      "currency": "USD",
+      "splits": [
+        {
+          "id": "2ffd0ac12fba4d1f883f88ba1051ea9f",
+          "accountId": "ebca94f99cee4329a7d172f868ae6a61",
+          "value": 4200,
+          "quantity": 4200,
+          "memo": "",
+          "state": "n"
+        },
+        {
+          "id": "9bb51c8321514ca48f75bc859f9fded7",
+          "accountId": "d8e94e31471e4e1d82c5dbdcad6080e0",
+          "value": -4200,
+          "quantity": -4200,
+          "memo": "",
+          "state": "n"
+        }
+      ]
+    },
+    {
+      "id": "2a36f6c6b0b3470db9b8a026c1300776",
+      "date": "2026-05-03",
+      "description": "Rent",
+      "currency": "USD",
+      "splits": [
+        {
+          "id": "7a2bc024f52e4de7a8667508be5e1d67",
+          "accountId": "080d2420540b48f5b362e1ce73ab6773",
+          "value": 1450,
+          "quantity": 1450,
+          "memo": "",
+          "state": "n"
+        },
+        {
+          "id": "13efdabb69ea4682a466207ddd1643fa",
+          "accountId": "ebca94f99cee4329a7d172f868ae6a61",
+          "value": -1450,
+          "quantity": -1450,
+          "memo": "",
+          "state": "n"
+        }
+      ]
+    },
+    {
+      "id": "e1676ec88f5a40ecb79faa92088be1f0",
+      "date": "2026-05-07",
+      "description": "Market Basket",
+      "currency": "USD",
+      "splits": [
+        {
+          "id": "58a16c9881454e34b927d71694dcb16d",
+          "accountId": "f4115c02cfca4e4b94b9105a7427088e",
+          "value": 187.44,
+          "quantity": 187.44,
+          "memo": "",
+          "state": "n"
+        },
+        {
+          "id": "f686e43986f444998f5557437664a953",
+          "accountId": "3614eee21d694fba8b4f383da92ba276",
+          "value": -187.44,
+          "quantity": -187.44,
+          "memo": "",
+          "state": "n"
+        }
+      ]
+    },
+    {
+      "id": "7d3f4a7fe36b440d83ea045243f9dff0",
+      "date": "2026-05-12",
+      "description": "Cafe Luna",
+      "currency": "USD",
+      "splits": [
+        {
+          "id": "71836096de8548239e92d51104690801",
+          "accountId": "530e5ba06c9d4c51ac9094c1cda0d351",
+          "value": 36.5,
+          "quantity": 36.5,
+          "memo": "",
+          "state": "n"
+        },
+        {
+          "id": "c70a34c5ff644b86b6bb50ba59ffbafc",
+          "accountId": "3614eee21d694fba8b4f383da92ba276",
+          "value": -36.5,
+          "quantity": -36.5,
+          "memo": "",
+          "state": "n"
+        }
+      ]
+    },
+    {
+      "id": "626c602ab3a14af4a15cbef1ef6cf0ae",
+      "date": "2026-05-15",
+      "description": "Transfer to savings",
+      "currency": "USD",
+      "splits": [
+        {
+          "id": "61e2c14ea62e42909fa8a452eda44436",
+          "accountId": "b0123e20bceb47678eeea230b25557b0",
+          "value": 600,
+          "quantity": 600,
+          "memo": "",
+          "state": "n"
+        },
+        {
+          "id": "7bf655bd779c4766a218d0cf89cd25a3",
+          "accountId": "ebca94f99cee4329a7d172f868ae6a61",
+          "value": -600,
+          "quantity": -600,
+          "memo": "",
+          "state": "n"
+        }
+      ]
+    },
+    {
+      "id": "26b91f3b1af14ac5b1c7bd017850a85c",
+      "date": "2026-05-20",
+      "description": "Card payment",
+      "currency": "USD",
+      "splits": [
+        {
+          "id": "afd2047bc364493daa9557fed2c84abb",
+          "accountId": "3614eee21d694fba8b4f383da92ba276",
+          "value": 215,
+          "quantity": 215,
+          "memo": "",
+          "state": "n"
+        },
+        {
+          "id": "18a5e3fd183f4942be3b6ef332160211",
+          "accountId": "ebca94f99cee4329a7d172f868ae6a61",
+          "value": -215,
+          "quantity": -215,
+          "memo": "",
+          "state": "n"
+        }
+      ]
+    },
+    {
+      "id": "957b6704d58643649079599e568c8eaf",
+      "date": "2026-06-01",
+      "description": "Monthly salary",
+      "currency": "USD",
+      "splits": [
+        {
+          "id": "e04dc507be81418cb83ae27a2b8a69ca",
+          "accountId": "ebca94f99cee4329a7d172f868ae6a61",
+          "value": 4200,
+          "quantity": 4200,
+          "memo": "",
+          "state": "n"
+        },
+        {
+          "id": "4f2e5f1daadf460fa5b2823d88580cbf",
+          "accountId": "d8e94e31471e4e1d82c5dbdcad6080e0",
+          "value": -4200,
+          "quantity": -4200,
+          "memo": "",
+          "state": "n"
+        }
+      ]
+    },
+    {
+      "id": "f9c21efbe8f246cfa5a3c2ff05dbee11",
+      "date": "2026-06-03",
+      "description": "Rent",
+      "currency": "USD",
+      "splits": [
+        {
+          "id": "e4c690a0bb99431da47038b76a5e2501",
+          "accountId": "080d2420540b48f5b362e1ce73ab6773",
+          "value": 1450,
+          "quantity": 1450,
+          "memo": "",
+          "state": "n"
+        },
+        {
+          "id": "3dbbb1b9c0af48b4a1c7242b0bdd39c6",
+          "accountId": "ebca94f99cee4329a7d172f868ae6a61",
+          "value": -1450,
+          "quantity": -1450,
+          "memo": "",
+          "state": "n"
+        }
+      ]
+    },
+    {
+      "id": "4f7e277c34824a0dbbc769ec94cf6061",
+      "date": "2026-06-07",
+      "description": "Market Basket",
+      "currency": "USD",
+      "splits": [
+        {
+          "id": "9103a8d7953f4ba4a886db3cf0c90850",
+          "accountId": "f4115c02cfca4e4b94b9105a7427088e",
+          "value": 188.44,
+          "quantity": 188.44,
+          "memo": "",
+          "state": "n"
+        },
+        {
+          "id": "8f909d69601c40bdabf063efdd9be1ea",
+          "accountId": "3614eee21d694fba8b4f383da92ba276",
+          "value": -188.44,
+          "quantity": -188.44,
+          "memo": "",
+          "state": "n"
+        }
+      ]
+    },
+    {
+      "id": "c9ece400824b4f7aa48feab15219d3bf",
+      "date": "2026-06-12",
+      "description": "Cafe Luna",
+      "currency": "USD",
+      "splits": [
+        {
+          "id": "0b8c590a26b44ec19c1b0c8a2fe095f1",
+          "accountId": "530e5ba06c9d4c51ac9094c1cda0d351",
+          "value": 36.5,
+          "quantity": 36.5,
+          "memo": "",
+          "state": "n"
+        },
+        {
+          "id": "d25369ae6b3249b89cf71f1018c2e45e",
+          "accountId": "3614eee21d694fba8b4f383da92ba276",
+          "value": -36.5,
+          "quantity": -36.5,
+          "memo": "",
+          "state": "n"
+        }
+      ]
+    },
+    {
+      "id": "7954c81e0eb44f4db65341aeb5f4c1f7",
+      "date": "2026-06-15",
+      "description": "Transfer to savings",
+      "currency": "USD",
+      "splits": [
+        {
+          "id": "a38e6ce9917a4cbca661ff20712bf33a",
+          "accountId": "b0123e20bceb47678eeea230b25557b0",
+          "value": 600,
+          "quantity": 600,
+          "memo": "",
+          "state": "n"
+        },
+        {
+          "id": "507fdf418cc5429399b835725d6351c2",
+          "accountId": "ebca94f99cee4329a7d172f868ae6a61",
+          "value": -600,
+          "quantity": -600,
+          "memo": "",
+          "state": "n"
+        }
+      ]
+    },
+    {
+      "id": "289bfd5d1f8f4db9aca14afbc83af7dd",
+      "date": "2026-06-20",
+      "description": "Card payment",
+      "currency": "USD",
+      "splits": [
+        {
+          "id": "86247e1967c34bb38ae95fc90d888812",
+          "accountId": "3614eee21d694fba8b4f383da92ba276",
+          "value": 216,
+          "quantity": 216,
+          "memo": "",
+          "state": "n"
+        },
+        {
+          "id": "699141e130d54bfdb518e0ebc6d32255",
+          "accountId": "ebca94f99cee4329a7d172f868ae6a61",
+          "value": -216,
+          "quantity": -216,
+          "memo": "",
+          "state": "n"
+        }
+      ]
+    }
+  ],
+  "scheduled": [
+    {
+      "id": "sched-rent",
+      "name": "Rent",
+      "amount": 1450,
+      "day": 3,
+      "from": "Assets:Checking",
+      "to": "Expenses:Rent"
+    },
+    {
+      "id": "sched-savings",
+      "name": "Savings transfer",
+      "amount": 600,
+      "day": 15,
+      "from": "Assets:Checking",
+      "to": "Assets:Savings"
+    }
+  ],
+  "audit": []
+}

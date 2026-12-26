@@ -1,0 +1,145 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ledgerboard — local-first finance dashboard</title><link rel="stylesheet" href="css/app.css"></head><body>
+<header><h1>💰 Ledgerboard</h1><span id="meta">Local-first · your file never leaves this browser</span>
+<nav class="settings-wrap">
+<button id="btn-settings" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="settings-menu">⚙ Settings</button>
+<div id="settings-menu" class="settings-menu" role="menu" aria-label="Settings" hidden>
+  <div class="menu-section"><h3>Setup / import</h3>
+    <button id="menu-setup" type="button" role="menuitem">Setup / import file…</button>
+    <button id="btn-open" type="button" role="menuitem">Open file…</button>
+    <button id="btn-new-book" type="button" role="menuitem">Create new book…</button>
+    <button id="btn-add-account-menu" type="button" role="menuitem">Add account…</button>
+    <button id="btn-demo" type="button" role="menuitem">Load sample data…</button>
+  </div>
+  <div class="menu-section"><h3>Export</h3>
+    <button id="exp-book-csv" type="button" role="menuitem">Export book CSV (save changes)</button>
+    <button id="exp-csv" type="button" role="menuitem">Export transactions CSV</button>
+    <button id="exp-json" type="button" role="menuitem">Export JSON</button>
+    <button id="exp-gnc" type="button" role="menuitem">Export GnuCash XML</button>
+  </div>
+  <div class="menu-section"><h3>Preferences</h3>
+    <label>Theme
+      <select id="pref-theme" aria-label="Theme">
+        <option value="system">System</option><option value="dark">Dark</option><option value="light">Light</option>
+      </select>
+    </label>
+    <label>Base currency
+      <select id="pref-currency" aria-label="Base currency"></select>
+    </label>
+    <label><input type="checkbox" id="pref-autosave" checked> Auto-save changes back to the opened file</label>
+    <label><input type="checkbox" id="pref-backup" checked> Download a backup before posting / first save-back</label>
+    <label><input type="checkbox" id="pref-fx-auto" checked> Auto-fetch FX rates</label>
+    <button id="btn-fx-refresh" type="button" role="menuitem">Refresh FX rates now</button>
+    <p class="hint" id="fx-status" role="status"></p>
+    <div id="fx-overrides"></div>
+    <p class="hint">FX: daily ECB reference rates via Frankfurter (free, no key). The request sends only currency codes — never amounts, accounts, or file data. Rates are cached in this browser for offline use; manual rates above override fetched ones.</p>
+    <button id="btn-reset-layout" type="button" role="menuitem">Reset layout</button>
+  </div>
+  <div class="menu-section"><h3>Help</h3>
+    <button id="btn-about" type="button" role="menuitem">About / privacy</button>
+  </div>
+</div>
+</nav></header>
+<div id="unsaved-banner" class="unsaved-banner" role="alert" hidden>
+  <span id="unsaved-text"></span>
+  <button id="unsaved-save" type="button" hidden>Save back to file</button>
+  <button id="unsaved-export" type="button">Export book CSV</button>
+</div>
+<section id="setup" class="card"><h2>Setup</h2>
+<div id="setup-body"><div id="browser-save-note" class="save-note" role="note"></div><p>Pick a <b>.gnucash</b> book (gzipped XML) or a bank <b>.csv</b>. Parsing happens entirely in your browser — no upload and no account.</p>
+<div id="drop">Drag &amp; drop a .gnucash / .csv / .json file here, or <button id="btn-open2">choose a file</button> <button id="btn-new-book2" type="button">Create new book…</button> <button id="btn-sample" type="button">Load sample data…</button></div>
+<p class="hint">Nothing is loaded until you choose: create a new book, import your file, or explicitly load the fictional sample data to explore.</p>
+<div id="mapper" hidden><h3>CSV column mapping</h3><div id="mapper-fields"></div>
+<label>Import to account <select id="csv-account"></select></label>
+<label>Import currency <select id="csv-currency"></select></label>
+<label id="csv-new-account-wrap" hidden>New account path <input id="csv-new-account" placeholder="Assets:Checking:New account" autocomplete="off"></label>
+<p class="hint" id="csv-account-hint">Applies to every row, unless an Account column is mapped above — mapped row values then override this choice.</p>
+<label><input type="checkbox" id="csv-flip"> Flip amount sign</label>
+<button id="csv-import">Import CSV</button><pre id="csv-preview"></pre></div>
+<p id="status" role="status"></p></div></section>
+<main id="dash" hidden>
+<aside class="card"><div class="card-head"><h2>Accounts</h2><button id="btn-add-account" type="button">＋ Add account</button></div><input id="acct-search" placeholder="Search accounts…"><div id="accounts"></div></aside>
+<div class="col">
+<section class="card"><h2>Overview</h2><div id="kpis"></div><p class="hint" id="fx-note"></p><canvas id="chart" height="160"></canvas></section>
+<section class="card"><h2>Transactions / register</h2>
+<input id="tx-search" placeholder="Search description…"> <span id="register-title"></span>
+<table><thead><tr><th>Date</th><th>Description</th><th>Counterpart</th><th class="num">Amount</th><th class="num">Balance</th></tr></thead><tbody id="tx-body"></tbody></table></section>
+<section class="card"><h2>Post transaction</h2>
+<form id="post-form"><label>Date <input type="date" id="p-date" required></label>
+<label>Description <input id="p-desc" list="desc-suggestions" required placeholder="e.g. Market Basket"><datalist id="desc-suggestions"></datalist></label>
+<label>Amount <input type="number" step="0.01" min="0" id="p-amount" required></label>
+<label>Currency <select id="p-currency"></select></label>
+<p class="hint" id="p-fx-note"></p>
+<label>From <select id="p-from"></select></label><label>To <select id="p-to"></select></label>
+<button type="submit">Post (backup first)</button><button type="button" id="btn-undo">Undo last</button></form>
+<p class="hint">Posting downloads a timestamped backup, validates balanced splits, records an audit entry, and can be undone. <span id="post-save-note"></span></p>
+<button id="btn-save-file" hidden>Save back to file</button><div id="audit"></div></section>
+<section class="card"><h2>Bill scheduler</h2><div id="scheduled"></div>
+<h3 id="bill-form-title">Add a bill</h3>
+<form id="bill-form"><input type="hidden" id="b-id">
+<label>Name <input id="b-name" required placeholder="e.g. Rent"></label>
+<label>Amount <input type="number" step="0.01" min="0" id="b-amount" required></label>
+<label>Currency <select id="b-currency"></select></label>
+<label>Pay from <select id="b-account"></select></label>
+<label>Category <select id="b-category"></select></label>
+<label>Due day <input type="number" min="1" max="31" id="b-due-day" value="1" required></label>
+<label>Frequency <select id="b-frequency"><option>monthly</option><option>weekly</option><option>biweekly</option><option>quarterly</option><option>yearly</option><option>once</option></select></label>
+<label>Next due <input type="date" id="b-next" required></label>
+<label><input type="checkbox" id="b-autopay"> Autopay</label>
+<label>Note <input id="b-note" placeholder="optional"></label>
+<button type="submit" id="b-save">Add bill</button><button type="button" id="b-cancel" hidden>Cancel edit</button></form>
+<p class="hint">Bills are stored in the book file itself (Ledgerboard CSV / JSON). “Mark paid” posts the transaction and advances the next due date.</p></section>
+</div></main>
+<dialog id="new-book-dialog" aria-labelledby="new-book-title">
+  <h2 id="new-book-title">Create new book</h2>
+  <p>Creates a new Ledgerboard CSV book file on your computer.</p><div id="new-book-save-note" class="save-note" role="note"></div>
+  <form id="new-book-form">
+  <label>Book name <input id="nb-name" required value="My finances"></label>
+  <label>Base currency <select id="nb-currency"></select></label>
+  <label>Accounts (one path per line) <textarea id="nb-accounts" rows="9">Assets:Checking
+Assets:Savings
+Liabilities:Credit Card
+Income:Salary
+Expenses:Rent
+Expenses:Groceries
+Expenses:Dining
+Expenses:Utilities
+Equity:Opening Balances</textarea></label>
+  <div><button type="submit">Create CSV file…</button>
+  <button type="button" id="nb-download">Download CSV instead</button>
+  <button type="button" id="nb-cancel">Cancel</button></div>
+  <p class="hint" id="new-book-save-hint"></p></form>
+</dialog>
+<dialog id="add-account-dialog" aria-labelledby="add-account-title">
+  <h2 id="add-account-title">Add account</h2>
+  <form id="add-account-form">
+  <label>Account name / path <input id="aa-name" required placeholder="e.g. Travel Fund, or Assets:Savings:Travel Fund" autocomplete="off"></label>
+  <p class="hint">Use colons to nest (missing parent accounts are created automatically), or pick a parent below and enter just the name.</p>
+  <label>Parent account <select id="aa-parent"></select></label>
+  <label>Account type <select id="aa-type" required>
+    <option value="BANK">Bank</option><option value="CASH">Cash</option><option value="ASSET">Asset</option>
+    <option value="LIABILITY">Liability</option><option value="CREDIT">Credit card</option>
+    <option value="INCOME">Income</option><option value="EXPENSE">Expense</option><option value="EQUITY">Equity</option>
+    <option value="STOCK">Stock</option><option value="MUTUAL">Mutual fund</option>
+  </select></label>
+  <label>Currency <select id="aa-currency" required aria-label="Account currency"></select></label>
+  <label>Opening balance (optional) <input type="number" step="0.01" id="aa-opening" placeholder="0.00"></label>
+  <label>Opening date <input type="date" id="aa-opening-date"></label>
+  <p class="hint">A nonzero opening balance is posted against Equity:Opening Balances in the account currency. For liabilities/credit cards, enter the amount owed as a positive number.</p>
+  <div><button type="submit">Add account</button>
+  <button type="button" id="aa-cancel">Cancel</button></div>
+  </form>
+</dialog>
+<dialog id="about-dialog" aria-labelledby="about-title">
+  <h2 id="about-title">About Ledgerboard</h2>
+  <p>Ledgerboard is a local-first finance dashboard for GnuCash books and CSV ledgers.</p>
+  <h3>Privacy</h3>
+  <p>Files you open are parsed in this browser. Ledgerboard does not upload your book, transactions, or account names. Export and save-back happen only when you choose them. Theme, base-currency, manual FX rates, and cached FX rates may be stored locally in your browser. If auto-fetch FX is on, Ledgerboard requests daily ECB reference rates from Frankfurter (api.frankfurter.dev); that request contains only currency codes — no amounts, account names, or file contents. Turn it off in Settings to stay fully offline.</p>
+  <p class="hint">Always keep a backup before posting or saving back to an original file.</p>
+  <form method="dialog"><button type="submit">Close</button></form>
+</dialog>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden>
+  <span id="toast-text"></span><button id="toast-close" type="button" aria-label="Dismiss notification">×</button>
+</div>
+<input type="file" id="file-input" accept=".gnucash,.xml,.csv,.json" hidden>
+<script type="module" src="js/app.js"></script></body></html>

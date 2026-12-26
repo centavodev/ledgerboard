@@ -1,0 +1,75 @@
+date,description,account,amount,currency,memo,state,transaction_id
+2026-01-01,Opening balance,Assets:Checking,5000.00,USD,,n,e33358e34d534400ac21d86d0a045f2f
+2026-01-01,Opening balance,Equity:Opening Balances,-5000.00,USD,,n,e33358e34d534400ac21d86d0a045f2f
+2026-01-01,Monthly salary,Assets:Checking,4200.00,USD,,n,549a3f24091c48e48949c083aeebe3d9
+2026-01-01,Monthly salary,Income:Salary,-4200.00,USD,,n,549a3f24091c48e48949c083aeebe3d9
+2026-01-03,Rent,Expenses:Rent,1450.00,USD,,n,7cc9d75dc3784f3384c8699d83d2e1f7
+2026-01-03,Rent,Assets:Checking,-1450.00,USD,,n,7cc9d75dc3784f3384c8699d83d2e1f7
+2026-01-07,Market Basket,Expenses:Groceries,183.44,USD,,n,3fd23316c85a49188a00031f02f714ab
+2026-01-07,Market Basket,Liabilities:Credit Card,-183.44,USD,,n,3fd23316c85a49188a00031f02f714ab
+2026-01-12,Cafe Luna,Expenses:Dining,36.50,USD,,n,c58c16ae363048c09abb4db2e4a9d833
+2026-01-12,Cafe Luna,Liabilities:Credit Card,-36.50,USD,,n,c58c16ae363048c09abb4db2e4a9d833
+2026-01-15,Transfer to savings,Assets:Savings,600.00,USD,,n,af53474b701242968c67d682f19d5c79
+2026-01-15,Transfer to savings,Assets:Checking,-600.00,USD,,n,af53474b701242968c67d682f19d5c79
+2026-01-20,Card payment,Liabilities:Credit Card,211.00,USD,,n,009a5ee861404979b72d5e9a83dd25ac
+2026-01-20,Card payment,Assets:Checking,-211.00,USD,,n,009a5ee861404979b72d5e9a83dd25ac
+2026-02-01,Monthly salary,Assets:Checking,4200.00,USD,,n,8b541cb95fcb44dca346a67d6c742cf2
+2026-02-01,Monthly salary,Income:Salary,-4200.00,USD,,n,8b541cb95fcb44dca346a67d6c742cf2
+2026-02-03,Rent,Expenses:Rent,1450.00,USD,,n,b49b9f68a28e430589fb8dba18c69883
+2026-02-03,Rent,Assets:Checking,-1450.00,USD,,n,b49b9f68a28e430589fb8dba18c69883
+2026-02-07,Market Basket,Expenses:Groceries,184.44,USD,,n,ab82b3fff19b4ca2bc6e403c3e7de467
+2026-02-07,Market Basket,Liabilities:Credit Card,-184.44,USD,,n,ab82b3fff19b4ca2bc6e403c3e7de467
+2026-02-12,Cafe Luna,Expenses:Dining,36.50,USD,,n,92956989184f48f893f3720ae60922b4
+2026-02-12,Cafe Luna,Liabilities:Credit Card,-36.50,USD,,n,92956989184f48f893f3720ae60922b4
+2026-02-15,Transfer to savings,Assets:Savings,600.00,USD,,n,815e94e8243945229a94c13fb963d27f
+2026-02-15,Transfer to savings,Assets:Checking,-600.00,USD,,n,815e94e8243945229a94c13fb963d27f
+2026-02-20,Card payment,Liabilities:Credit Card,212.00,USD,,n,da0a382e256243b5ae77e3659c4dd218
+2026-02-20,Card payment,Assets:Checking,-212.00,USD,,n,da0a382e256243b5ae77e3659c4dd218
+2026-03-01,Monthly salary,Assets:Checking,4200.00,USD,,n,dca0342b6cad45c9b048f987cc4fe92c
+2026-03-01,Monthly salary,Income:Salary,-4200.00,USD,,n,dca0342b6cad45c9b048f987cc4fe92c
+2026-03-03,Rent,Expenses:Rent,1450.00,USD,,n,49335ee20f9a45398ac5519306043f68
+2026-03-03,Rent,Assets:Checking,-1450.00,USD,,n,49335ee20f9a45398ac5519306043f68
+2026-03-07,Market Basket,Expenses:Groceries,185.44,USD,,n,664f8253a4cf4c6c9330ea38fa9e2ec0
+2026-03-07,Market Basket,Liabilities:Credit Card,-185.44,USD,,n,664f8253a4cf4c6c9330ea38fa9e2ec0
+2026-03-12,Cafe Luna,Expenses:Dining,36.50,USD,,n,b67f7d081918482fb144cedcc3f194ea
+2026-03-12,Cafe Luna,Liabilities:Credit Card,-36.50,USD,,n,b67f7d081918482fb144cedcc3f194ea
+2026-03-15,Transfer to savings,Assets:Savings,600.00,USD,,n,23bbe188a81d48c188257c677a1d4143
+2026-03-15,Transfer to savings,Assets:Checking,-600.00,USD,,n,23bbe188a81d48c188257c677a1d4143
+2026-03-20,Card payment,Liabilities:Credit Card,213.00,USD,,n,dcfb712eb0474b208fcee10531c8f860
+2026-03-20,Card payment,Assets:Checking,-213.00,USD,,n,dcfb712eb0474b208fcee10531c8f860
+2026-04-01,Monthly salary,Assets:Checking,4200.00,USD,,n,f6e269baa50e4277a9414ebdd07804f5
+2026-04-01,Monthly salary,Income:Salary,-4200.00,USD,,n,f6e269baa50e4277a9414ebdd07804f5
+2026-04-03,Rent,Expenses:Rent,1450.00,USD,,n,1ba127b98a2243559c2782663f1d6a13
+2026-04-03,Rent,Assets:Checking,-1450.00,USD,,n,1ba127b98a2243559c2782663f1d6a13
+2026-04-07,Market Basket,Expenses:Groceries,186.44,USD,,n,b70c379ef9b644f087aac38f8935cbe8
+2026-04-07,Market Basket,Liabilities:Credit Card,-186.44,USD,,n,b70c379ef9b644f087aac38f8935cbe8
+2026-04-12,Cafe Luna,Expenses:Dining,36.50,USD,,n,1d414216472541d18cf5c78a477a06b9
+2026-04-12,Cafe Luna,Liabilities:Credit Card,-36.50,USD,,n,1d414216472541d18cf5c78a477a06b9
+2026-04-15,Transfer to savings,Assets:Savings,600.00,USD,,n,7014a145c6174afd89413de162b8730c
+2026-04-15,Transfer to savings,Assets:Checking,-600.00,USD,,n,7014a145c6174afd89413de162b8730c
+2026-04-20,Card payment,Liabilities:Credit Card,214.00,USD,,n,672c75bac0ba4cf3afce3ddfaee798fa
+2026-04-20,Card payment,Assets:Checking,-214.00,USD,,n,672c75bac0ba4cf3afce3ddfaee798fa
+2026-05-01,Monthly salary,Assets:Checking,4200.00,USD,,n,7ff85cbd6bf94cbdbeb3d4df5dc80bd3
+2026-05-01,Monthly salary,Income:Salary,-4200.00,USD,,n,7ff85cbd6bf94cbdbeb3d4df5dc80bd3
+2026-05-03,Rent,Expenses:Rent,1450.00,USD,,n,2a36f6c6b0b3470db9b8a026c1300776
+2026-05-03,Rent,Assets:Checking,-1450.00,USD,,n,2a36f6c6b0b3470db9b8a026c1300776
+2026-05-07,Market Basket,Expenses:Groceries,187.44,USD,,n,e1676ec88f5a40ecb79faa92088be1f0
+2026-05-07,Market Basket,Liabilities:Credit Card,-187.44,USD,,n,e1676ec88f5a40ecb79faa92088be1f0
+2026-05-12,Cafe Luna,Expenses:Dining,36.50,USD,,n,7d3f4a7fe36b440d83ea045243f9dff0
+2026-05-12,Cafe Luna,Liabilities:Credit Card,-36.50,USD,,n,7d3f4a7fe36b440d83ea045243f9dff0
+2026-05-15,Transfer to savings,Assets:Savings,600.00,USD,,n,626c602ab3a14af4a15cbef1ef6cf0ae
+2026-05-15,Transfer to savings,Assets:Checking,-600.00,USD,,n,626c602ab3a14af4a15cbef1ef6cf0ae
+2026-05-20,Card payment,Liabilities:Credit Card,215.00,USD,,n,26b91f3b1af14ac5b1c7bd017850a85c
+2026-05-20,Card payment,Assets:Checking,-215.00,USD,,n,26b91f3b1af14ac5b1c7bd017850a85c
+2026-06-01,Monthly salary,Assets:Checking,4200.00,USD,,n,957b6704d58643649079599e568c8eaf
+2026-06-01,Monthly salary,Income:Salary,-4200.00,USD,,n,957b6704d58643649079599e568c8eaf
+2026-06-03,Rent,Expenses:Rent,1450.00,USD,,n,f9c21efbe8f246cfa5a3c2ff05dbee11
+2026-06-03,Rent,Assets:Checking,-1450.00,USD,,n,f9c21efbe8f246cfa5a3c2ff05dbee11
+2026-06-07,Market Basket,Expenses:Groceries,188.44,USD,,n,4f7e277c34824a0dbbc769ec94cf6061
+2026-06-07,Market Basket,Liabilities:Credit Card,-188.44,USD,,n,4f7e277c34824a0dbbc769ec94cf6061
+2026-06-12,Cafe Luna,Expenses:Dining,36.50,USD,,n,c9ece400824b4f7aa48feab15219d3bf
+2026-06-12,Cafe Luna,Liabilities:Credit Card,-36.50,USD,,n,c9ece400824b4f7aa48feab15219d3bf
+2026-06-15,Transfer to savings,Assets:Savings,600.00,USD,,n,7954c81e0eb44f4db65341aeb5f4c1f7
+2026-06-15,Transfer to savings,Assets:Checking,-600.00,USD,,n,7954c81e0eb44f4db65341aeb5f4c1f7
+2026-06-20,Card payment,Liabilities:Credit Card,216.00,USD,,n,289bfd5d1f8f4db9aca14afbc83af7dd
+2026-06-20,Card payment,Assets:Checking,-216.00,USD,,n,289bfd5d1f8f4db9aca14afbc83af7dd
